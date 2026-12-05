@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <title>Data center vicino a casa · Tools · DATAPITCH</title>
+  <meta name="description" content="Per un indirizzo in Lombardia: i data center in progetto vicini, a che punto sono, chi ha sollevato problemi, cosa comportano, quali documenti leggere e quali domande fare. Con server MCP.">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="/assets/img/favicon.png" rel="icon">
+  <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Nunito:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="/assets/css/main.css" rel="stylesheet">
+
+  <style>
+    .tools-page .main { padding-top: 140px; }
+    .tool-body { max-width: 860px; margin: 0 auto; }
+    .tool-body h2 { font-size: 1.5rem; margin-top: 2.2rem; }
+    .tool-body pre { background: #0f1b3d; color: #e8ecff; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .9rem; white-space: pre-wrap; word-break: break-all; }
+    .tool-body code { font-size: .92em; }
+    .tool-body table { width: 100%; font-size: .95rem; margin: 1rem 0; }
+    .tool-body th, .tool-body td { padding: 6px 10px; border-bottom: 1px solid #e3e6f5; vertical-align: top; }
+    .tool-body th { background: #f3f5ff; }
+    .tool-card { border: 1px solid #e3e6f5; border-radius: 10px; padding: 22px; height: 100%; background: #fff; }
+    .tool-card .tipo { font-size: .8rem; color: var(--accent-color); text-transform: uppercase; letter-spacing: .04em; }
+    .tool-card h3 { font-size: 1.25rem; margin: .4rem 0; }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    .dc-tabs { margin-bottom: 1.2rem; }
+    .dc-tabs .nav-link { color: var(--heading-color, #012970); font-weight: 600; }
+    .dc-tabs .nav-link.active { color: var(--accent-color); }
+    .dc-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 1.2rem 0 .4rem; }
+    .dc-campo { position: relative; flex: 1 1 320px; }
+    .dc-sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 1000; list-style: none; margin: 4px 0 0; padding: 4px; background: #fff; border: 1px solid #cfd5f0; border-radius: 8px; box-shadow: 0 6px 18px rgba(1, 41, 112, .12); }
+    .dc-sugg li { padding: 8px 10px; border-radius: 6px; cursor: pointer; line-height: 1.3; }
+    .dc-sugg li small { display: block; color: #6b7085; font-size: .82rem; }
+    .dc-sugg li[aria-selected="true"], .dc-sugg li:hover { background: #f3f5ff; }
+    .dc-form input { width: 100%; padding: 10px 12px; border: 1px solid #cfd5f0; border-radius: 8px; font-size: 1rem; }
+    .dc-form select { padding: 10px; border: 1px solid #cfd5f0; border-radius: 8px; }
+    .dc-form button { padding: 10px 20px; border: 0; border-radius: 8px; background: var(--accent-color); color: #fff; font-weight: 600; }
+    .dc-form button:disabled { opacity: .6; }
+    #dc-mappa { height: 380px; border-radius: 10px; border: 1px solid #e3e6f5; margin-top: 1.2rem; z-index: 0; }
+    .tool-body h3 { font-size: 1.25rem; margin-top: 2rem; }
+    .dc-nota { font-size: .88rem; color: #6b7085; }
+    .dc-risposta { font-size: 1.08rem; }
+    .dc-risposta b { color: #b8401f; }
+    .dc-avviso { background: #fff4d6; border-left: 4px solid #e0b84a; border-radius: 6px; padding: 9px 13px; margin: 8px 0; font-size: .95rem; }
+    .dc-errore { background: #fdecea; border-radius: 8px; padding: 12px 14px; margin: 1rem 0; }
+    .dc-indice { font-size: .95rem; border-left: 3px solid #e3e6f5; padding-left: 14px; margin: 1rem 0 1.5rem; }
+    details.dc-prog { border: 1px solid #e3e6f5; border-left: 4px solid #b8401f; border-radius: 8px; margin: 12px 0; padding: 0 16px; background: #fff; }
+    details.dc-prog > summary { cursor: pointer; padding: 13px 0; list-style: none; }
+    details.dc-prog > summary::-webkit-details-marker { display: none; }
+    details.dc-prog > summary::before { content: "▸ "; color: #6b7085; }
+    details.dc-prog[open] > summary::before { content: "▾ "; }
+    .dc-tit { font-size: 1.08rem; font-weight: 700; color: var(--heading-color, #012970); }
+    .dc-sotto { font-size: .88rem; color: #6b7085; margin-top: 2px; }
+    .dc-stato { display: inline-block; font-size: .78rem; font-weight: 600; padding: 3px 7px; border-radius: 4px; background: #f3f5ff; margin-left: 6px; vertical-align: 2px; }
+    details.dc-prog h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #6b7085; margin: 18px 0 6px; }
+    .tool-body ul.dc-lista { padding-left: 20px; font-size: .95rem; }
+    .tool-body ul.dc-lista li { margin: 4px 0; }
+    .dc-vuoto { color: #9a9fb3; font-style: italic; }
+    .dc-barre { font-size: .9rem; margin: 8px 0; }
+    .dc-riga { display: grid; grid-template-columns: minmax(120px, 36%) 1fr; gap: 10px; align-items: center; margin: 3px 0; }
+    .dc-riga .et { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-riga .b { display: flex; align-items: center; gap: 6px; }
+    .dc-riga .b i { display: block; height: 14px; background: #2d5d8a; border-radius: 0 4px 4px 0; min-width: 2px; }
+    .dc-riga .b span { font-variant-numeric: tabular-nums; }
+    .dc-riga:hover .b i { background: #b8401f; }
+    .tool-body td.n, .tool-body th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    dl.dc-gloss dt { margin-top: 10px; }
+    dl.dc-gloss dd { margin: 2px 0 0; }
+    @media (max-width: 576px) { #dc-mappa { height: 300px; } .dc-riga { grid-template-columns: 40% 1fr; } }
+  </style>
+</head>
+
+<body class="starter-page-page tools-page">
+
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+
+      <a href="/" class="logo d-flex align-items-center me-auto">
+        <!-- 
+        <img src="/assets/img/logo.png" alt="">
+        <h1 class="sitename">DATAPITCH</h1>
+        -->
+        <!-- DATAPITCH LOGO -->
+
+<svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="gradLarge" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#8BA4FF;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#4a67f2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3451D1;stop-opacity:1" />
+    </radialGradient>
+    
+    <radialGradient id="gradMedium" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#8BA4FF;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#4a67f2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3451D1;stop-opacity:1" />
+    </radialGradient>
+    
+    <radialGradient id="gradSmall" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#8BA4FF;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#4a67f2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3451D1;stop-opacity:1" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Stars group -->
+  <g transform="translate(-5, 5) scale(0.1)">
+    <!-- Small star -->
+    <path d="M 330 290 
+             C 335 320, 335 320, 340 340
+             C 360 345, 360 345, 390 350
+             C 360 355, 360 355, 340 360
+             C 335 380, 335 380, 330 410
+             C 325 380, 325 380, 320 360
+             C 300 355, 300 355, 270 350
+             C 300 345, 300 345, 320 340
+             C 325 320, 325 320, 330 290 Z" 
+          fill="url(#gradSmall)"
+          transform-origin="330 350">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        values="0;1.2;1;1.1;1"
+        dur="1.5s"
+        repeatCount="1"/>
+      <animate
+        attributeName="opacity"
+        values="0;1;1;0.8"
+        dur="1.5s"
+        repeatCount="1"/>
+    </path>
+    
+    <!-- Medium star -->
+    <path d="M 360 540 
+             C 370 600, 370 600, 380 630
+             C 410 640, 410 640, 470 650
+             C 410 660, 410 660, 380 670
+             C 370 700, 370 700, 360 760
+             C 350 700, 350 700, 340 670
+             C 310 660, 310 660, 250 650
+             C 310 640, 310 640, 340 630
+             C 350 600, 350 600, 360 540 Z" 
+          fill="url(#gradMedium)"
+          transform-origin="360 650">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        values="0;1.2;1;1.1;1"
+        dur="1.5s"
+        begin="0.5s"
+        repeatCount="1"/>
+      <animate
+        attributeName="opacity"
+        values="0;1;1;0.8"
+        dur="1.5s"
+        begin="0.5s"
+        repeatCount="1"/>
+    </path>
+    
+    <!-- Large star -->
+    <path d="M 520 320 
+             C 530 380, 530 380, 550 450
+             C 580 460, 610 460, 690 480
+             C 600 500, 600 500, 550 510
+             C 530 580, 530 580, 520 640
+             C 510 580, 510 580, 490 510
+             C 460 500, 490 510, 360 480
+             C 460 460, 490 460, 490 450
+             C 510 380, 510 380, 520 320 Z" 
+          fill="url(#gradLarge)"
+          transform-origin="520 480">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        values="0;1.2;1;1.1;1"
+        dur="1.5s"
+        begin="1s"
+        repeatCount="1"/>
+      <animate
+        attributeName="opacity"
+        values="0;1;1;0.8"
+        dur="1.5s"
+        begin="1s"
+        repeatCount="1"/>
+    </path>
+  </g>
+  
+  <!-- DATAPITCH text -->
+  <g fill="#3451D1" transform="translate(80, 25) scale(0.75)">
+    <path d="M2.50 50.55Q1.30 50.55 0.65 49.90Q0 49.25 0 48.05L0 17.80Q0 16.60 0.65 15.95Q1.30 15.30 2.50 15.30L12.15 15.30Q20.80 15.30 25.48 19.82Q30.15 24.35 30.15 32.90Q30.15 37.15 28.95 40.45Q27.75 43.75 25.45 45.97Q23.15 48.20 19.83 49.38Q16.50 50.55 12.15 50.55L2.50 50.55M4.65 46.60L11.85 46.60Q15.25 46.60 17.75 45.75Q20.25 44.90 21.93 43.20Q23.60 41.50 24.45 38.92Q25.30 36.35 25.30 32.90Q25.30 26.05 21.93 22.65Q18.55 19.25 11.85 19.25L4.65 19.25L4.65 46.60ZM36.20 50.90Q35.30 50.90 34.78 50.50Q34.25 50.10 34.15 49.40Q34.05 48.70 34.45 47.85L48.10 16.95Q48.55 15.90 49.25 15.42Q49.95 14.95 50.80 14.95Q51.65 14.95 52.33 15.42Q53 15.90 53.50 16.95L67.15 47.85Q67.55 48.70 67.47 49.42Q67.40 50.15 66.90 50.52Q66.40 50.90 65.50 50.90Q64.50 50.90 63.90 50.38Q63.30 49.85 62.85 48.85L59.30 40.55L61.45 41.75L40.05 41.75L42.20 40.55L38.65 48.85Q38.20 49.95 37.65 50.42Q37.10 50.90 36.20 50.90M50.70 20.55L42.90 39L41.70 37.95L59.80 37.95L58.65 39L50.80 20.55L50.70 20.55ZM80.45 50.90Q79.30 50.90 78.70 50.27Q78.10 49.65 78.10 48.50L78.10 19.25L67.15 19.25Q66.20 19.25 65.65 18.72Q65.10 18.20 65.10 17.25Q65.10 16.30 65.65 15.80Q66.20 15.30 67.15 15.30L93.70 15.30Q94.70 15.30 95.22 15.80Q95.75 16.30 95.75 17.25Q95.75 18.20 95.22 18.72Q94.70 19.25 93.70 19.25L82.75 19.25L82.75 48.50Q82.75 49.65 82.17 50.27Q81.60 50.90 80.45 50.90ZM95.50 50.90Q94.60 50.90 94.08 50.50Q93.55 50.10 93.45 49.40Q93.35 48.70 93.75 47.85L107.40 16.95Q107.85 15.90 108.55 15.42Q109.25 14.95 110.10 14.95Q110.95 14.95 111.63 15.42Q112.30 15.90 112.80 16.95L126.45 47.85Q126.85 48.70 126.78 49.42Q126.70 50.15 126.20 50.52Q125.70 50.90 124.80 50.90Q123.80 50.90 123.20 50.38Q122.60 49.85 122.15 48.85L118.60 40.55L120.75 41.75L99.35 41.75L101.50 40.55L97.95 48.85Q97.50 49.95 96.95 50.42Q96.40 50.90 95.50 50.90M110 20.55L102.20 39L101 37.95L119.10 37.95L117.95 39L110.10 20.55L110 20.55ZM134.95 50.90Q133.85 50.90 133.25 50.27Q132.65 49.65 132.65 48.50L132.65 17.65Q132.65 16.50 133.28 15.90Q133.90 15.30 135 15.30L146.90 15.30Q152.60 15.30 155.68 18.10Q158.75 20.90 158.75 25.95Q158.75 31.05 155.68 33.85Q152.60 36.65 146.90 36.65L137.30 36.65L137.30 48.50Q137.30 49.65 136.72 50.27Q136.15 50.90 134.95 50.90M137.30 32.90L146.30 32.90Q150.20 32.90 152.18 31.12Q154.15 29.35 154.15 25.95Q154.15 22.55 152.18 20.82Q150.20 19.10 146.30 19.10L137.30 19.10L137.30 32.90ZM166.80 50.90Q165.70 50.90 165.10 50.27Q164.50 49.65 164.50 48.50L164.50 17.35Q164.50 16.15 165.10 15.55Q165.70 14.95 166.80 14.95Q167.95 14.95 168.55 15.55Q169.15 16.15 169.15 17.35L169.15 48.50Q169.15 49.65 168.57 50.27Q168 50.90 166.80 50.90ZM188.55 50.90Q187.40 50.90 186.80 50.27Q186.20 49.65 186.20 48.50L186.20 19.25L175.25 19.25Q174.30 19.25 173.75 18.72Q173.20 18.20 173.20 17.25Q173.20 16.30 173.75 15.80Q174.30 15.30 175.25 15.30L201.80 15.30Q202.80 15.30 203.32 15.80Q203.85 16.30 203.85 17.25Q203.85 18.20 203.32 18.72Q202.80 19.25 201.80 19.25L190.85 19.25L190.85 48.50Q190.85 49.65 190.28 50.27Q189.70 50.90 188.55 50.90ZM221.25 51Q216 51 212.25 48.80Q208.50 46.60 206.47 42.52Q204.45 38.45 204.45 32.90Q204.45 28.75 205.60 25.42Q206.75 22.10 208.90 19.72Q211.05 17.35 214.18 16.10Q217.30 14.85 221.25 14.85Q224.25 14.85 227.03 15.70Q229.80 16.55 231.80 18.10Q232.60 18.65 232.85 19.35Q233.10 20.05 232.93 20.67Q232.75 21.30 232.28 21.72Q231.80 22.15 231.10 22.17Q230.40 22.20 229.60 21.65Q227.85 20.30 225.78 19.67Q223.70 19.05 221.35 19.05Q217.50 19.05 214.82 20.67Q212.15 22.30 210.78 25.37Q209.40 28.45 209.40 32.90Q209.40 37.30 210.78 40.42Q212.15 43.55 214.82 45.17Q217.50 46.80 221.35 46.80Q223.70 46.80 225.82 46.15Q227.95 45.50 229.75 44.15Q230.55 43.60 231.22 43.65Q231.90 43.70 232.35 44.07Q232.80 44.45 232.97 45.07Q233.15 45.70 232.95 46.35Q232.75 47 232.05 47.50Q230 49.25 227.18 50.13Q224.35 51 221.25 51ZM241.80 50.90Q240.70 50.90 240.10 50.27Q239.50 49.65 239.50 48.50L239.50 17.35Q239.50 16.15 240.10 15.55Q240.70 14.95 241.80 14.95Q242.95 14.95 243.55 15.55Q244.15 16.15 244.15 17.35L244.15 30.70L264.55 30.70L264.55 17.35Q264.55 16.15 265.15 15.55Q265.75 14.95 266.90 14.95Q268 14.95 268.60 15.55Q269.20 16.15 269.20 17.35L269.20 48.50Q269.20 49.65 268.60 50.27Q268 50.90 266.90 50.90Q265.75 50.90 265.15 50.27Q264.55 49.65 264.55 48.50L264.55 34.65L244.15 34.65L244.15 48.50Q244.15 49.65 243.57 50.27Q243 50.90 241.80 50.90Z"/>
+  </g>
+</svg>
+
+      </a>
+
+      <nav id="navmenu" class="navmenu">
+        <ul>
+          <li><a href="/#hero">Home<br></a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#team">Who we are</a></li>
+          <li><a href="/#partners">Partners</a></li>
+          <li><a href="/#teaching">Teaching</a></li>
+          <li><a href="/#contact">Contact</a></li>
+          <!--
+          <li><a href="/#portfolio">Portfolio</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="/#services">What we do</a></li>
+          <li class="dropdown"><a href="#"><span>Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="#">Dropdown 1</a></li>
+              <li class="dropdown"><a href="#"><span>Deep Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                <ul>
+                  <li><a href="#">Deep Dropdown 1</a></li>
+                  <li><a href="#">Deep Dropdown 2</a></li>
+                  <li><a href="#">Deep Dropdown 3</a></li>
+                  <li><a href="#">Deep Dropdown 4</a></li>
+                  <li><a href="#">Deep Dropdown 5</a></li>
+                </ul>
+              </li>
+              <li><a href="#">Dropdown 2</a></li>
+              <li><a href="#">Dropdown 3</a></li>
+              <li><a href="#">Dropdown 4</a></li>
+            </ul>
+          </li>
+          <li class="listing-dropdown"><a href="#"><span>Listing Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li>
+                <a href="#">Column 1 link 1</a>
+                <a href="#">Column 1 link 2</a>
+                <a href="#">Column 1 link 3</a>
+              </li>
+              <li>
+                <a href="#">Column 2 link 1</a>
+                <a href="#">Column 2 link 2</a>
+                <a href="#">Column 3 link 3</a>
+              </li>
+              <li>
+                <a href="#">Column 3 link 1</a>
+                <a href="#">Column 3 link 2</a>
+                <a href="#">Column 3 link 3</a>
+              </li>
+              <li>
+                <a href="#">Column 4 link 1</a>
+                <a href="#">Column 4 link 2</a>
+                <a href="#">Column 4 link 3</a>
+              </li>
+              <li>
+                <a href="#">Column 5 link 1</a>
+                <a href="#">Column 5 link 2</a>
+                <a href="#">Column 5 link 3</a>
+              </li>
+            </ul>
+          </li>
+        -->
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+
+      <!--  <a class="btn-getstarted flex-md-shrink-0" href="index.html#about">Get Started</a>
+      -->
+
+    </div>
+  </header>
+
+  <main class="main">
+
+    <div class="page-title">
+      <div class="heading">
+        <div class="container">
+          <div class="row d-flex justify-content-center text-center">
+            <div class="col-lg-8">
+              <h1>Data center vicino a casa</h1>
+              <p class="mb-0">Domande e risposte con i dati sui data center in progetto vicino a un indirizzo in Lombardia, e server MCP per fare le stesse domande a un assistente AI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="breadcrumbs">
+        <div class="container">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li class="current">Data center vicino a casa</li>
+          </ol>
+        </div>
+      </nav>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <div class="tool-body">
+
+          <ul class="nav nav-tabs dc-tabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-vicino" data-bs-toggle="tab" data-bs-target="#pane-vicino" type="button" role="tab" aria-controls="pane-vicino" aria-selected="true">Vicino a un indirizzo</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-lombardia" data-bs-toggle="tab" data-bs-target="#pane-lombardia" type="button" role="tab" aria-controls="pane-lombardia" aria-selected="false">La Lombardia</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-info" data-bs-toggle="tab" data-bs-target="#pane-info" type="button" role="tab" aria-controls="pane-info" aria-selected="false">Dati, limiti e MCP</button></li>
+          </ul>
+
+          <div class="tab-content">
+          <div class="tab-pane fade show active" id="pane-vicino" role="tabpanel" aria-labelledby="tab-vicino" tabindex="0">
+
+          <p>Scrivi un indirizzo in Lombardia e scegli il raggio: 3 km sono il comune e quelli confinanti, 5 km i comuni vicini, «senza limite» tutti i progetti della Lombardia dal più vicino. Per ogni data center in progetto la pagina risponde a domande precise: quanto è grande, a che punto è la procedura, chi ha già sollevato problemi, cosa comporta per chi abita lì, quali documenti leggere per primi e quali domande fare. Poi mostra le richieste di allaccio alla rete elettrica per data center nei comuni dove non c'è nessun progetto in valutazione.</p>
+
+          <form id="dc-form" class="dc-form" autocomplete="off" role="search">
+            <label for="dc-q" class="visually-hidden">Indirizzo</label>
+            <div class="dc-campo">
+              <input id="dc-q" type="search" placeholder="Via e numero civico, comune (es. Via Roma 10, Magenta)" required
+                role="combobox" aria-autocomplete="list" aria-controls="dc-sugg" aria-expanded="false" enterkeyhint="search">
+              <ul id="dc-sugg" class="dc-sugg" role="listbox" hidden></ul>
+            </div>
+            <label for="dc-r" class="visually-hidden">Raggio</label>
+            <select id="dc-r"><option value="3" selected>3 km</option><option value="5">5 km</option><option value="0">senza limite</option></select>
+            <button type="submit" id="dc-vai">Cerca</button>
+          </form>
+          <p class="dc-nota">L'indirizzo va solo al servizio di ricerca di OpenStreetMap (Nominatim o Photon) per trovare le coordinate. Questa pagina non lo salva.</p>
+
+          <div id="dc-esito" aria-live="polite"></div>
+          <div id="dc-mappa"></div>
+          <p class="dc-nota">Punti rossi: progetti in valutazione ambientale (centro del comune, non l'impianto). Cerchi blu: richieste di connessione a Terna per data center, area proporzionale ai MW.</p>
+          <p class="dc-nota" id="dc-agg"></p>
+
+          </div>
+          <div class="tab-pane fade" id="pane-lombardia" role="tabpanel" aria-labelledby="tab-lombardia" tabindex="0">
+
+          <p>Le stesse domande per tutta la regione, per chi deve scrivere un pezzo di contesto.</p>
+          <nav class="dc-indice" aria-label="Domande">
+            <a href="#q-quanti">Quanti progetti ci sono, e dove?</a><br>
+            <a href="#q-chi">Chi c'è dietro?</a><br>
+            <a href="#q-stato">A che punto sono?</a><br>
+            <a href="#q-oss">Dove si oppongono di più?</a><br>
+            <a href="#q-rete">Quanto pesa quello che non si vede?</a>
+          </nav>
+          <div id="dc-quadro"><p class="dc-nota">Carico i dati…</p></div>
+
+          </div>
+          <div class="tab-pane fade" id="pane-info" role="tabpanel" aria-labelledby="tab-info" tabindex="0">
+
+          <h2 class="mt-3">Da dove vengono i dati</h2>
+          <p>Progetti: archivio <a href="https://monitoraggiodatacenters.nina.watch/" target="_blank" rel="noopener">Data center · procedure ambientali</a> del collettivo NINA («Né intelligente né artificiale»), dati aperti. L'archivio raccoglie i documenti delle procedure di valutazione ambientale sui data center pubblicati dal Ministero dell'Ambiente e della Sicurezza Energetica (MASE) su <a href="https://va.mite.gov.it/" target="_blank" rel="noopener">va.mite.gov.it</a>, con una copia su archive.org. Al 18 novembre 2026 contiene 42 progetti, 41 dei quali in Lombardia, e 4.378 documenti. Potenza, acqua e gli altri valori sono estratti dai PDF con modelli linguistici. I conteggi di osservazioni, pareri, richieste di integrazioni e avvisi vengono dall'indice dei documenti dell'archivio, che riporta la sezione del portale del Ministero in cui è pubblicato ogni documento.</p>
+          <p>Richieste di connessione: dataset Econnextion del <a href="https://dati.terna.it/download-center" target="_blank" rel="noopener">Download Center di Terna</a>, categoria utenti di consumo, come lo pubblica l'archivio NINA (rilevazione del 31 agosto 2026).</p>
+          <p>Indirizzi: <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> e, se non trova nulla, <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>, entrambi su dati OpenStreetMap, con i risultati limitati alla Lombardia. Per una via senza numero civico si usa il punto medio dei tratti in cui OpenStreetMap la divide.</p>
+          <p>La pagina usa una copia dei dati presa dall'archivio NINA alla data indicata sotto la mappa. Il server MCP, descritto più avanti, legge invece l'archivio a ogni avvio.</p>
+
+          <h2>Limiti</h2>
+          <ul id="dc-limiti">
+            <li>I valori estratti dai documenti non sono verificati uno per uno. Prima di usarne uno va controllato sul documento originale, linkato accanto al valore.</li>
+            <li>La posizione di un progetto è il centro del comune nominato nel titolo. In Lombardia il centro di un comune dista in mediana 2 km da quello del comune vicino: per questo il raggio più piccolo è 3 km, cioè il comune e quelli confinanti. Le distanze sono in linea d'aria dall'indirizzo a quel punto. Se l'indirizzo è nello stesso comune, il progetto compare anche oltre il raggio, perché l'impianto può stare ovunque nel comune.</li>
+            <li>L'archivio contiene solo i progetti passati dalle procedure ambientali nazionali. Un data center autorizzato solo da Regione o Comune può mancare.</li>
+            <li>Una richiesta di connessione a Terna non è un impianto autorizzato, e lo stesso progetto può comparire in più stati della pratica. I comuni con richieste e senza progetti sono abbinati per nome.</li>
+            <li>Lo stato del progetto è una nostra lettura delle procedure estratte, con le regole scritte qui sotto. Lo stato ufficiale è sulla scheda del Ministero. Quando l'archivio NINA e gli estratti danno stati diversi, la pagina lo segnala.</li>
+            <li>La scadenza delle osservazioni è stimata con i termini di legge. Il termine esatto è scritto nell'avviso, e gli avvisi pubblicati dopo l'ultimo aggiornamento dell'archivio non compaiono.</li>
+            <li>Le classifiche escludono i valori anomali e usano la potenza termica dei generatori solo dove gli estratti la indicano. I proponenti sono raggruppati per somiglianza del nome, senza verificare i legami societari.</li>
+            <li>La pagina riporta quante osservazioni ha presentato il pubblico, non i nomi di chi le ha presentate.</li>
+          </ul>
+          <p class="dc-nota" id="dc-regole"></p>
+
+          <h2>Glossario</h2>
+          <dl class="dc-gloss" id="dc-gloss"></dl>
+
+          <h2>Usarlo con un assistente AI (MCP)</h2>
+          <p>Gli stessi dati sono disponibili come server MCP (Model Context Protocol): installato sul proprio computer, permette di chiedere a Claude o a un altro assistente compatibile «ci sono data center in progetto vicino a casa mia?» e di avere le stesse risposte per domande, con la citazione del documento da cui viene ogni valore. Il server gira sul computer di chi lo usa e legge i dati aggiornati dall'archivio NINA.</p>
+          <table>
+            <thead><tr><th>Strumento</th><th>Cosa fa</th></tr></thead>
+            <tbody>
+              <tr><td><code>cerca_vicino</code></td><td>Da un indirizzo in Lombardia: progetti entro un raggio (3 km se non indicato, 0 per tutta la Lombardia) con le risposte per domande, richieste a Terna e comuni con richieste ma senza progetti</td></tr>
+              <tr><td><code>quadro_lombardia</code></td><td>Quanti progetti e dove, a che punto sono, chi li propone, dove il pubblico ha presentato più osservazioni, quanta potenza è chiesta a Terna in comuni senza progetti</td></tr>
+              <tr><td><code>scheda_progetto</code></td><td>Risposte per domande e tutti i valori estratti (potenza, acqua, combustibili, superfici, rumore, Seveso) con la citazione e il PDF da cui viene ogni valore</td></tr>
+              <tr><td><code>documenti_progetto</code></td><td>Documenti della procedura dal più recente, con ricerca nel titolo («avviso», «osservazioni», «parere»)</td></tr>
+              <tr><td><code>elenca_progetti</code></td><td>Elenco dei progetti con filtri per provincia, potenza minima e stato</td></tr>
+              <tr><td><code>richieste_terna</code></td><td>Potenza chiesta in connessione alla rete per data center, per comune</td></tr>
+              <tr><td><code>notizie</code></td><td>Articoli recenti su Google News con «data center» e il nome del comune</td></tr>
+              <tr><td><code>metodo_e_limiti</code></td><td>Fonti, metodo e limiti dei dati</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Installazione</h3>
+          <p>Serve <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> 20 o successivo. Il pacchetto si scarica da questa pagina: <a href="mcp-datacenter-lombardia-0.3.0.tgz">mcp-datacenter-lombardia-0.3.0.tgz</a> (versione 0.3.0, 23 kB). Non serve scaricarlo a mano: lo fa <code>npx</code> con i comandi qui sotto.</p>
+          <p>Claude Code:</p>
+<pre><code>claude mcp add datacenter -- npx -y https://datapitch.it/tools/data-center-vicino-a-casa/mcp-datacenter-lombardia-0.3.0.tgz</code></pre>
+          <p>Claude Desktop e gli altri client, nel file di configurazione MCP:</p>
+<pre><code>{
+  "mcpServers": {
+    "datacenter": {
+      "command": "npx",
+      "args": ["-y", "https://datapitch.it/tools/data-center-vicino-a-casa/mcp-datacenter-lombardia-0.3.0.tgz"]
+    }
+  }
+}</code></pre>
+
+          <h3>Domande di esempio</h3>
+          <ul>
+            <li>«Ci sono data center in progetto entro 10 km da via Roma 10 a Magenta? A che punto sono e chi ha presentato osservazioni?»</li>
+            <li>«Quali documenti devo leggere per primi sul progetto di Vimercate, e quali domande farei al proponente?»</li>
+            <li>«In quali comuni lombardi si chiede più potenza a Terna per data center senza che ci sia un progetto in valutazione ambientale?»</li>
+            <li>«Quali società hanno più progetti di data center in Lombardia?»</li>
+          </ul>
+          <p>Lo strumento <code>notizie</code> usa il feed RSS di Google News, che Google concede solo per uso personale e non commerciale. I risultati non sono filtrati: possono comparire articoli sul comune che non parlano di data center.</p>
+
+          <h3>Privacy e licenza</h3>
+          <p>Il server MCP manda l'indirizzo solo a Nominatim o Photon per trovare le coordinate, non lo salva e non lo manda altrove. Il codice è distribuito con licenza MIT. I dati dell'archivio NINA sono aperti; gli altri restano soggetti alle condizioni delle loro fonti: MASE, Terna, OpenStreetMap (licenza ODbL) e Google News.</p>
+
+          </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="footer" class="footer">
+    <!--
+    <div class="footer-newsletter">
+      <div class="container">
+        <div class="row justify-content-center text-center">
+          <div class="col-lg-6">
+            <h4>Join Our Newsletter</h4>
+            <p>Subscribe to our newsletter and receive the latest news about our products and services!</p>
+            <form action="forms/newsletter.php" method="post" class="php-email-form">
+              <div class="newsletter-form"><input type="email" name="email"><input type="submit" value="Subscribe"></div>
+              <div class="loading">Loading</div>
+              <div class="error-message"></div>
+              <div class="sent-message">Your subscription request has been sent. Thank you!</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    -->
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-4 col-md-6 footer-about">
+          <a href="/" class="d-flex align-items-center">
+            <span class="sitename">DATAPITCH</span>
+          </a>
+          <div class="footer-contact pt-3">
+            <p>Milan, Europe</p>
+            <p></p>
+            <p><strong>Email:</strong> <span>info@datapitch.it</span></p>
+          </div>
+        </div>
+        <!--
+        <div class="col-lg-2 col-md-3 footer-links">
+          <h4>Useful Links</h4>
+          <ul>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Home</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">About us</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Services</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Terms of service</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-3 footer-links">
+          <h4>Our Services</h4>
+          <ul>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Web Design</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Web Development</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Product Management</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="#">Marketing</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4 col-md-12">
+          <h4>Follow Us</h4>
+          <p>Cras fermentum odio eu feugiat lide par naso tierra videa magna derita valies</p>
+          <div class="social-links d-flex">
+            <a href=""><i class="bi bi-twitter-x"></i></a>
+            <a href=""><i class="bi bi-facebook"></i></a>
+            <a href=""><i class="bi bi-instagram"></i></a>
+            <a href=""><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+        -->
+      </div>
+    </div>
+  
+    <div class="container copyright text-center mt-4">
+      <p>Let's thank » © <span>Copyright</span> <strong class="px-1 sitename">FlexStart</strong> <span>All Rights Reserved</span></p>
+      <div class="credits">
+        <!-- All the links in the footer should remain intact. -->
+        <!-- You can delete the links only if you've purchased the pro version. -->
+        <!-- Licensing information: https://bootstrapmade.com/license/ -->
+        <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
+        Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+      </div>
+    </div>
+
+  </footer>
+
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/vendor/php-email-form/validate.js"></script>
+  <script src="/assets/vendor/aos/aos.js"></script>
+  <script src="/assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+  <script src="/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="/assets/vendor/swiper/swiper-bundle.min.js"></script>
+
+    <script src="/assets/js/main.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Stessa logica degli strumenti cerca_vicino e quadro_lombardia del server MCP, eseguita nel browser su dati.json.
+(function () {
+  var BBOX = { ovest: 8.49, sud: 44.67, est: 11.43, nord: 46.64 }, LOMB = ['Lombardia', 'Lombardy'];
+  var CORREZIONI = { 'Pescheria Borromeo': 'Peschiera Borromeo' };
+  var dati, mappa, strati = L.layerGroup(), sfondo = L.layerGroup(), ultimoNom = 0, ultimoLuogo = null;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function num(n, d) { if (n == null) return ''; var k = Math.pow(10, d || 0), t = (Math.round(Math.round(Number(n) * 100) / 100 * k) / k).toFixed(d || 0).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return t[1] && +t[1] ? t.join(',').replace(/0+$/, '') : t[0]; }
+  function nome(c) { return String(c).toLowerCase().replace(/(^|[\s'-])\p{L}/gu, function (x) { return x.toUpperCase(); }); }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’`]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function km(a, b, c, d) { var R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r; var h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+  function comuneDi(p) { var c = (p.localita || '').replace(/\s*\([A-Z]{2}\)\s*$/, ''); return CORREZIONI[c] || c; }
+  function a(url, testo) { return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(testo) + '</a>'; }
+  function plur(n, s, p) { return num(n) + ' ' + (n === 1 ? s : p); }
+  function dataIt(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
+  function barre(righe, max) {
+    max = max || Math.max.apply(null, righe.map(function (r) { return r[1]; }));
+    return '<div class="dc-barre" role="table">' + righe.map(function (r) {
+      return '<div class="dc-riga" role="row" title="' + esc(r[0] + ': ' + (r[2] || num(r[1]))) + '"><div class="et" role="cell">' + esc(r[0]) + '</div><div class="b" role="cell"><i style="width:' + Math.max(.5, r[1] / max * 75) + '%"></i><span>' + esc(r[2] || num(r[1])) + '</span></div></div>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- indirizzi (Nominatim, poi Photon) ----------
+  function attendi(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function nominatim(q) {
+    var w = 1100 - (Date.now() - ultimoNom); if (w > 0) await attendi(w); ultimoNom = Date.now();
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=15&countrycodes=it&accept-language=it&bounded=1&viewbox=' + BBOX.ovest + ',' + BBOX.nord + ',' + BBOX.est + ',' + BBOX.sud + '&q=' + encodeURIComponent(q);
+    var r = await fetch(u); if (!r.ok) throw new Error('Nominatim ' + r.status);
+    return (await r.json()).filter(function (x) { return x.address && (x.address['ISO3166-2-lvl4'] === 'IT-25' || / Lombardia,/.test(x.display_name)); }).map(function (x) {
+      var ad = x.address, comune = ad.city || ad.town || ad.village || ad.municipality || null, via = ad.road || ad.pedestrian || ad.square || null;
+      var prec = ad.house_number ? 'numero civico' : (['road', 'street'].indexOf(x.addresstype) >= 0 || x.category === 'highway') ? 'via' : 'comune o località';
+      var sigla = (/^IT-([A-Z]{2})$/.exec(ad['ISO3166-2-lvl6'] || '') || [])[1] || null;
+      return { lat: +x.lat, lon: +x.lon, via: via, comune: comune, prec: prec, etichetta: [[via, ad.house_number].filter(Boolean).join(' ') || (x.name !== comune ? x.name : null), comune, sigla].filter(Boolean).join(', ') || x.display_name };
+    });
+  }
+  function photonUrl(q, n) { return 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=' + n + '&bbox=' + [BBOX.ovest, BBOX.sud, BBOX.est, BBOX.nord].join(',') + '&lat=45.6&lon=9.6&lang=default'; }
+  function daPhoton(f) {
+    var p = f.properties, via = p.street || (p.type === 'street' ? p.name : null), comune = p.city || p.town || p.village || (p.type === 'city' ? p.name : null) || null;
+    var titolo = [via, p.housenumber].filter(Boolean).join(' ') || p.name || '';
+    var nome = p.name && via && p.name !== via && !p.housenumber ? p.name + ', ' : '';
+    return { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], via: via, comune: comune, prec: p.housenumber ? 'numero civico' : p.type === 'street' ? 'via' : 'comune o località',
+      titolo: nome + titolo, sotto: [p.district || p.locality, comune, p.county !== comune ? p.county : null].filter(Boolean).join(', '), etichetta: [nome + titolo, comune].filter(Boolean).join(', ') };
+  }
+  async function photon(q, n) {
+    var r = await fetch(photonUrl(q, n || 8)); if (!r.ok) throw new Error('Photon ' + r.status);
+    return ((await r.json()).features || []).filter(function (f) { return LOMB.indexOf(f.properties.state) >= 0; }).map(daPhoton);
+  }
+  function unisci(lista) {
+    var p = lista[0]; if (!p || p.prec !== 'via' || !p.via) return p;
+    var t = lista.filter(function (x) { return x.prec === 'via' && x.via === p.via && x.comune === p.comune; });
+    if (t.length < 2) return p;
+    var lat = 0, lon = 0; t.forEach(function (x) { lat += x.lat; lon += x.lon; });
+    return Object.assign({}, p, { lat: lat / t.length, lon: lon / t.length, tratti: t.length });
+  }
+  async function geocodifica(q) { var o = []; try { o = await nominatim(q); } catch (e) { o = []; } if (!o.length) o = await photon(q); return unisci(o); }
+
+  // ---------- scheda di un progetto, per domande ----------
+  function scheda(p, aperta) {
+    var z = p.risposte, s = z.a_che_punto, c = z.chi_ha_sollevato_problemi, g = z.quanto_e_grande;
+    var dist = p.stesso ? 'nello stesso comune' : num(p.dist, 1) + ' km';
+    var h = '<details class="dc-prog"' + (aperta ? ' open' : '') + '><summary><span class="dc-tit">' + esc(comuneDi(p)) + ' · ' + esc(p.proponente) + '</span><span class="dc-stato">' + esc(s.stato) + '</span>' +
+      '<div class="dc-sotto">' + dist + ' · ' + esc(p.titolo) + '</div></summary>';
+
+    h += '<h4>Quanto è grande</h4>';
+    var cosa = [];
+    var it = z.cosa_comporta.find(function (x) { return x.voce === 'Potenza informatica'; });
+    var ar = z.cosa_comporta.find(function (x) { return x.voce === 'Area di intervento'; });
+    if (it) cosa.push('potenza informatica ' + it.valore);
+    if (ar) cosa.push('area di intervento ' + ar.valore);
+    h += '<p>' + (cosa.length ? 'Secondo i documenti: ' + esc(cosa.join('; ')) + '.' : '<span class="dc-vuoto">Dimensioni non indicate negli estratti.</span>') + '</p>';
+    if (g.confronti.length) h += '<ul class="dc-lista">' + g.confronti.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+
+    h += '<h4>A che punto è</h4><p>Stato: <b>' + esc(s.stato) + '</b>.' + (s.avvio_prima_procedura ? ' Prima procedura avviata il ' + esc(s.avvio_prima_procedura) + '.' : '') +
+      (s.ultimo_documento ? ' Ultimo documento pubblicato: ' + esc(s.ultimo_documento.data) + ', «' + esc(s.ultimo_documento.titolo) + '».' : '') + '</p>';
+    if (s.contraddizione) h += '<div class="dc-avviso">' + esc(s.contraddizione) + '</div>';
+    if (s.osservazioni_forse_aperte) h += '<div class="dc-avviso"><b>Osservazioni forse ancora aperte.</b> ' + esc(s.osservazioni_forse_aperte) + '</div>';
+    if (s.consultazioni.length) h += '<p class="dc-nota">Avvisi al pubblico: ' + s.consultazioni.map(function (x) { return a(x.documento.url, x.data) + ' (termine stimato ' + esc(x.scadenza_stimata) + ')'; }).join(', ') + '.</p>';
+    if (s.procedure.length) h += '<p class="dc-nota">Procedure: ' + s.procedure.map(function (x) { return esc(x.tipo) + ' (' + esc(x.stato.toLowerCase()) + (x.avvio ? ', dal ' + esc(x.avvio) : '') + ')'; }).join('; ') + '.</p>';
+
+    h += '<h4>Chi ha sollevato problemi</h4>';
+    var tot = c.osservazioni_pubblico + c.osservazioni_oltre_i_termini, frasi = [];
+    frasi.push(tot ? '<b>' + plur(tot, 'osservazione', 'osservazioni') + ' del pubblico</b>' + (c.osservazioni_oltre_i_termini ? ' (' + c.osservazioni_oltre_i_termini + ' oltre i termini)' : '') : 'Nessuna osservazione del pubblico nell\'archivio');
+    if (c.richieste_integrazioni) frasi.push(plur(c.richieste_integrazioni, 'richiesta', 'richieste') + ' di integrazioni (' + esc(c.chi_ha_chiesto_integrazioni.join(', ')) + ')');
+    if (c.pareri_enti) frasi.push(plur(c.pareri_enti, 'parere', 'pareri') + ' o osservazioni di enti (' + esc(c.enti.join(', ')) + ')');
+    h += '<p class="dc-risposta">' + frasi.join('; ') + '.</p>';
+    if (tot) h += '<p class="dc-nota">Le osservazioni del pubblico sono sul portale del Ministero; qui non si riportano i nomi di chi le ha firmate.</p>';
+
+    h += '<h4>Cosa comporta</h4>';
+    h += '<table><tbody>' + z.cosa_comporta.map(function (x) {
+      return '<tr><th>' + esc(x.voce) + '</th><td>' + esc(x.valore) + (x.nota ? '<div class="dc-nota">' + esc(x.nota) + '</div>' : '') + '</td><td class="n">' + (x.fonte ? a(x.fonte, 'documento') : '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    if (z.dati_mancanti.length) h += '<p class="dc-nota">Non indicati negli estratti: ' + esc(z.dati_mancanti.join(', ')) + '.</p>';
+    if (z.rete_elettrica_nel_comune.length) h += '<p class="dc-nota">Richieste a Terna per data center nel comune: ' + z.rete_elettrica_nel_comune.map(function (v) { return esc(nome(v.comune)) + ' ' + num(v.mw) + ' MW (' + v.stati.map(function (t) { return esc(t.stato) + ' ' + num(t.mw); }).join(', ') + ')'; }).join('; ') + '. Possono riguardare anche altri progetti.</p>';
+
+    h += '<h4>Documenti da leggere per primi</h4>';
+    h += z.documenti_da_leggere.length ? '<ul class="dc-lista">' + z.documenti_da_leggere.map(function (d) { return '<li>' + esc(d.data) + ' · ' + a(d.url, d.titolo) + '<br><span class="dc-nota">' + esc(d.perche) + (d.copia ? ' · ' + a(d.copia, 'copia su archive.org') : '') + '</span></li>'; }).join('') + '</ul>' : '<p class="dc-vuoto">Nessun documento classificato.</p>';
+    h += '<p class="dc-nota">Tutti i ' + num(z.n_documenti) + ' documenti: ' + a(p.ministero, 'scheda del Ministero') + ' · ' + a(p.nina, 'scheda NINA') + (p.archive ? ' · ' + a(p.archive, 'archive.org') : '') + '</p>';
+
+    h += '<h4>Domande da fare</h4><ul class="dc-lista">' + z.domande_da_fare.map(function (d) { return '<li><span class="fw-semibold">' + esc(d.a) + ':</span> ' + esc(d.domanda) + '</li>'; }).join('') + '</ul>';
+    h += '<p class="dc-nota">' + a('https://news.google.com/search?hl=it&gl=IT&ceid=IT:it&q=' + encodeURIComponent('"data center" "' + comuneDi(p) + '"'), 'Cerca su Google News') + ' «data center» e ' + esc(comuneDi(p)) + '.</p>';
+    return h + '</details>';
+  }
+
+  // ---------- risultati per un indirizzo ----------
+  function mostra(l) {
+    ultimoLuogo = l;
+    // Raggio 0 = senza limite: tutti i progetti e le richieste della Lombardia, dal più vicino.
+    var raggio = +document.getElementById('dc-r').value, tutto = !raggio, mio = norm(l.comune);
+    var zona = tutto ? 'In tutta la Lombardia' : 'Entro ' + raggio + ' km';
+    var dentro = function (x) { return tutto || x.dist <= raggio || x.stesso; };
+    var prog = dati.progetti.filter(function (p) { return ['BG','BS','CO','CR','LC','LO','MB','MI','MN','PV','SO','VA'].indexOf(p.provincia) >= 0; })
+      .map(function (p) { return Object.assign({ dist: km(l.lat, l.lon, p.lat, p.lon), stesso: !!mio && norm(comuneDi(p)) === mio }, p); })
+      .filter(dentro).sort(function (x, y) { return x.dist - y.dist; });
+    var conProg = {};
+    dati.progetti.forEach(function (p) { (p.risposte.rete_elettrica_nel_comune || []).forEach(function (v) { conProg[norm(v.comune)] = 1; }); conProg[norm(comuneDi(p))] = 1; });
+    var terna = dati.terna.filter(function (v) { return /lombardia/i.test(v.regione); })
+      .map(function (v) { return Object.assign({ dist: km(l.lat, l.lon, v.lat, v.lon), stesso: !!mio && norm(v.comune) === mio }, v); })
+      .filter(dentro).sort(function (x, y) { return x.dist - y.dist; });
+    var senza = terna.filter(function (v) { return !conProg[norm(v.comune)]; });
+    var mwT = terna.reduce(function (s, v) { return s + v.mw; }, 0), mwS = senza.reduce(function (s, v) { return s + v.mw; }, 0);
+
+    strati.clearLayers();
+    L.circleMarker([l.lat, l.lon], { radius: 7, color: '#1d2433', fillColor: '#1d2433', fillOpacity: 1 }).bindPopup(esc(l.etichetta)).addTo(strati);
+    if (tutto) mappa.fitBounds(L.latLngBounds([[l.lat, l.lon]].concat(prog.map(function (p) { return [p.lat, p.lon]; }))), { padding: [20, 20] });
+    else mappa.fitBounds(L.circle([l.lat, l.lon], { radius: raggio * 1000, color: '#555', weight: 1, fill: false, dashArray: '4 4' }).addTo(strati).getBounds(), { padding: [10, 10] });
+
+    var attivi = prog.filter(function (p) { return ['in_valutazione', 'sospeso', 'avviato', 'deve_fare_la_via'].indexOf(p.risposte.a_che_punto.categoria) >= 0; });
+    var ok = prog.filter(function (p) { return ['approvato_con_prescrizioni', 'escluso_dalla_via', 'decreto_via'].indexOf(p.risposte.a_che_punto.categoria) >= 0; });
+    var aperte = prog.filter(function (p) { return p.risposte.a_che_punto.osservazioni_forse_aperte; });
+    var oss = prog.reduce(function (s, p) { var c = p.risposte.chi_ha_sollevato_problemi; return s + c.osservazioni_pubblico + c.osservazioni_oltre_i_termini; }, 0);
+
+    var h = '<p class="dc-nota">Indirizzo trovato: <b>' + esc(l.etichetta) + '</b> (precisione: ' + esc(l.prec) + (l.tratti ? ', punto medio di ' + l.tratti + ' tratti della via' : '') + ').</p>';
+    h += '<h3>Cosa vogliono costruire qui vicino?</h3>';
+    if (!prog.length) {
+      var vic = dati.progetti.map(function (p) { return Object.assign({ dist: km(l.lat, l.lon, p.lat, p.lon) }, p); }).sort(function (x, y) { return x.dist - y.dist; })[0];
+      h += '<p class="dc-risposta">' + zona + ' non c\'è nessun progetto di data center passato dalla valutazione ambientale nazionale.' +
+        (vic ? ' Il più vicino è a <b>' + num(vic.dist, 1) + ' km</b>: ' + esc(comuneDi(vic)) + ', ' + esc(vic.proponente) + ' (' + esc(vic.risposte.a_che_punto.stato) + ').' : '') + '</p>';
+    }
+    else h += '<p class="dc-risposta">' + zona + ' ci sono <b>' + plur(prog.length, 'progetto', 'progetti') + '</b> di data center passati dal Ministero dell\'Ambiente: ' +
+      (attivi.length ? plur(attivi.length, 'è ancora aperto', 'sono ancora aperti') + ' (in valutazione o sospesi)' : 'nessuno è ancora in valutazione') + ', ' +
+      (ok.length ? plur(ok.length, 'ha già avuto il via libera ambientale', 'hanno già avuto il via libera ambientale') : 'nessuno ha ancora avuto il via libera ambientale') + '.' +
+      (oss ? ' Il pubblico ha presentato in tutto ' + plur(oss, 'osservazione', 'osservazioni') + '.' : '') +
+      (aperte.length ? ' Per ' + plur(aperte.length, 'progetto', 'progetti') + ' le osservazioni potrebbero essere ancora aperte.' : '') + '</p>';
+    h += '<p class="dc-nota">Proponenti: ' + esc(Array.from(new Set(prog.map(function (p) { return p.proponente; }))).join('; ') || 'nessuno').replace(/\.$/, '') + '. Apri ogni progetto per le risposte alle domande.</p>';
+    h += prog.map(function (p, i) { return scheda(p, i === 0); }).join('');
+
+    h += '<h3>C\'è altro in arrivo che non passa dal Ministero?</h3>';
+    h += '<p class="dc-risposta">' + zona + ' ci sono richieste di connessione alla rete elettrica per data center in ' + plur(terna.length, 'comune', 'comuni') + ', per <b>' + num(mwT) + ' MW</b>. ' +
+      (senza.length ? '<b>' + num(mwS) + ' MW</b> sono in ' + plur(senza.length, 'comune', 'comuni') + ' dove l\'archivio non ha nessun progetto: ' + esc(senza.slice(0, 10).map(function (v) { return nome(v.comune); }).join(', ')) + (senza.length > 10 ? ' e altri ' + (senza.length - 10) : '') + ' (dal più vicino).' : 'Tutte sono in comuni che hanno un progetto nell\'archivio.') + '</p>';
+    if (terna.length) h += '<table><thead><tr><th>Comune</th><th class="n">km</th><th class="n">MW richiesti</th><th>Progetto nell\'archivio?</th><th>Stato delle pratiche (MW)</th></tr></thead><tbody>' + terna.slice(0, 25).map(function (v) {
+      return '<tr><td>' + esc(nome(v.comune)) + '</td><td class="n">' + (v.stesso ? 'stesso' : num(v.dist, 1)) + '</td><td class="n">' + num(v.mw) + '</td><td>' + (conProg[norm(v.comune)] ? 'sì' : '<b>no</b>') + '</td><td>' + v.stati.map(function (s) { return esc(s.stato) + ' ' + num(s.mw); }).join('<br>') + '</td></tr>';
+    }).join('') + '</tbody></table>' + (terna.length > 25 ? '<p class="dc-nota">Nella tabella i 25 comuni più vicini su ' + terna.length + '.</p>' : '');
+    h += '<p class="dc-nota">Richieste Terna rilevate il ' + dataIt(dati.terna_rilevate_il) + '. Una richiesta di connessione non è un impianto autorizzato, e un data center può essere autorizzato da Regione o Comune senza passare dal Ministero. ' + esc(dati.avvertenza_terna) + '</p>';
+    document.getElementById('dc-esito').innerHTML = h;
+  }
+
+  async function cerca(e) {
+    e.preventDefault();
+    if (sel >= 0 && sugg[sel]) return scegli(sugg[sel]);
+    var q = document.getElementById('dc-q').value.trim(), out = document.getElementById('dc-esito'); if (!q) return;
+    chiudi(); var b = document.getElementById('dc-vai'); b.disabled = true; out.innerHTML = '<p class="dc-nota">Cerco l\'indirizzo…</p>';
+    var l; try { l = await geocodifica(q); } catch (err) { out.innerHTML = '<div class="dc-errore">Il servizio degli indirizzi non risponde. Riprova fra poco.</div>'; b.disabled = false; return; }
+    b.disabled = false;
+    if (!l) { out.innerHTML = '<div class="dc-errore">Indirizzo non trovato in Lombardia. Scrivi via, numero civico e comune separati da virgola, oppure solo il comune.</div>'; return; }
+    mostra(l);
+  }
+  async function scegli(s) {
+    document.getElementById('dc-q').value = s.etichetta; chiudi();
+    if (s.prec === 'via' && s.via && s.comune) { try { var u = await geocodifica(s.via + ', ' + s.comune); if (u && u.via === s.via) return mostra(u); } catch (err) { } }
+    mostra(s);
+  }
+  var sugg = [], sel = -1, timer = 0, cacheS = {};
+  function disegna() {
+    var ul = document.getElementById('dc-sugg'), inp = document.getElementById('dc-q');
+    ul.innerHTML = sugg.map(function (s, i) { return '<li role="option" id="dc-s' + i + '" data-i="' + i + '" aria-selected="' + (i === sel) + '">' + esc(s.titolo) + '<small>' + esc(s.sotto) + '</small></li>'; }).join('');
+    ul.hidden = !sugg.length; inp.setAttribute('aria-expanded', String(!!sugg.length));
+    if (sel >= 0) inp.setAttribute('aria-activedescendant', 'dc-s' + sel); else inp.removeAttribute('aria-activedescendant');
+  }
+  function chiudi() { clearTimeout(timer); sugg = []; sel = -1; disegna(); }
+  document.getElementById('dc-q').addEventListener('input', function () {
+    clearTimeout(timer); sel = -1; var q = this.value.trim();
+    if (q.length < 3) { sugg = []; disegna(); return; }
+    timer = setTimeout(async function () {
+      var r; try { r = cacheS[q] || (cacheS[q] = (await photon(q, 10)).slice(0, 6)); } catch (err) { r = []; }
+      if (document.getElementById('dc-q').value.trim() === q) { sugg = r; sel = -1; disegna(); }
+    }, 300);
+  });
+  document.getElementById('dc-q').addEventListener('keydown', function (e) {
+    if (!sugg.length) return;
+    if (e.key === 'ArrowDown') { sel = (sel + 1) % sugg.length; disegna(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = (sel - 1 + sugg.length) % sugg.length; disegna(); e.preventDefault(); }
+    else if (e.key === 'Escape') chiudi();
+  });
+  document.getElementById('dc-sugg').addEventListener('pointerdown', function (e) { var li = e.target.closest('li'); if (!li) return; e.preventDefault(); scegli(sugg[+li.dataset.i]); });
+  document.getElementById('dc-q').addEventListener('blur', function () { setTimeout(chiudi, 150); });
+  document.getElementById('dc-r').addEventListener('change', function () { if (ultimoLuogo) mostra(ultimoLuogo); });
+
+  // ---------- quadro della Lombardia ----------
+  function quadro() {
+    var q = dati.quadro, L = dati.progetti.filter(function (p) { return p.provincia && p.localita !== 'Roma'; });
+    var h = '';
+    var prov = q.per_provincia, mi = prov.find(function (x) { return x.sigla === 'MI'; });
+    var top = q.comuni_con_piu_progetti[0];
+    h += '<h3 id="q-quanti">Quanti progetti ci sono, e dove?</h3>';
+    h += '<p class="dc-risposta">Nell\'archivio ci sono <b>' + q.progetti_in_lombardia + ' progetti</b> di data center in Lombardia passati dal Ministero dell\'Ambiente' + (mi ? ', ' + mi.progetti + ' in provincia di Milano' : '') + '. ' +
+      (top ? esc(top.comune) + ' da solo ne ha <b>' + top.progetti + '</b>.' : '') + '</p>';
+    h += barre(prov.map(function (x) { return [x.sigla, x.progetti]; }));
+    h += '<p class="dc-nota">Comuni con più di un progetto: ' + q.comuni_con_piu_progetti.map(function (x) { return esc(x.comune) + ' ' + x.progetti; }).join(', ') + '. Un progetto può essere l\'ampliamento o la modifica di un altro.</p>';
+
+    var big = L.filter(function (p) { return p.risposte.quanto_e_grande.potenza_termica_mw; }).sort(function (x, y) { return y.risposte.quanto_e_grande.potenza_termica_mw - x.risposte.quanto_e_grande.potenza_termica_mw; }).slice(0, 10);
+    h += '<p>I più grandi per potenza termica dei generatori di emergenza, il valore più confrontabile fra i documenti:</p>';
+    h += barre(big.map(function (p) { return [comuneDi(p) + ' · ' + p.proponente, p.risposte.quanto_e_grande.potenza_termica_mw, num(p.risposte.quanto_e_grande.potenza_termica_mw) + ' MWt']; }));
+    h += '<p class="dc-nota">Solo i progetti per cui gli estratti indicano la potenza termica (' + big.length + ' mostrati). Lacchiarella dichiara 1.010 MWt nel titolo, ma negli estratti c\'è solo la potenza elettrica (288 MW): non è in classifica.</p>';
+
+    h += '<h3 id="q-chi">Chi c\'è dietro?</h3>';
+    var multi = q.proponenti.filter(function (g) { return g.progetti > 1; });
+    h += '<p class="dc-risposta">' + multi.length + ' gruppi hanno più di un progetto. In testa ' + multi.slice(0, 3).map(function (g) { return '<b>' + esc(g.societa[0]) + '</b> (' + g.progetti + ')'; }).join(', ') + '.</p>';
+    h += '<table><thead><tr><th>Società (nomi raggruppati)</th><th class="n">Progetti</th><th>Comuni</th></tr></thead><tbody>' + q.proponenti.map(function (g) {
+      return '<tr><td>' + g.societa.map(esc).join('<br>') + '</td><td class="n">' + g.progetti + '</td><td>' + g.comuni.map(esc).join(', ') + '</td></tr>';
+    }).join('') + '</tbody></table><p class="dc-nota">' + esc(q.nota_proponenti) + ' Molti proponenti sono società veicolo o fondi: chi gestirà il data center va chiesto.</p>';
+
+    h += '<h3 id="q-stato">A che punto sono?</h3>';
+    var conta = function (k) { var x = q.per_stato.find(function (s) { return s.categoria === k; }); return x ? x.progetti : 0; };
+    h += '<p class="dc-risposta"><b>' + conta('in_valutazione') + '</b> sono in valutazione, ' + conta('sospeso') + ' sospesi. ' +
+      '<b>' + conta('escluso_dalla_via') + '</b> hanno evitato la VIA completa con una verifica di assoggettabilità, ' + conta('approvato_con_prescrizioni') + ' hanno avuto una VIA favorevole con prescrizioni, ' + conta('archiviato') + ' sono archiviati.</p>';
+    h += barre(q.per_stato.map(function (x) { return [x.stato, x.progetti]; }));
+    var contr = L.filter(function (p) { return p.contraddizione; }).length;
+    h += '<p class="dc-nota">Lettura nostra delle procedure, non un dato del Ministero (regole nella scheda Dati, limiti e MCP). Per ' + contr + ' progetti l\'archivio NINA e gli estratti danno stati diversi: lo stato va controllato sulla scheda del Ministero.</p>';
+
+    h += '<h3 id="q-oss">Dove si oppongono di più?</h3>';
+    var o = q.osservazioni, c1 = o.classifica[0], c2 = o.classifica[1];
+    h += '<p class="dc-risposta">Il pubblico ha presentato <b>' + num(o.totale) + ' osservazioni</b> su ' + o.progetti_con_osservazioni + ' progetti. ' +
+      (c1 ? esc(c1.comune) + ' da solo ne ha <b>' + c1.osservazioni + '</b>' + (c2 ? ', il secondo progetto (' + esc(c2.comune) + ') ' + c2.osservazioni : '') + '.' : '') + '</p>';
+    h += barre(o.classifica.slice(0, 12).map(function (x) { var p = dati.progetti.find(function (y) { return y.id === x.progetto_id; }); return [x.comune + (p ? ' · ' + p.proponente : ''), x.osservazioni]; }));
+    h += '<p class="dc-nota">Conteggio dei documenti nelle sezioni «Osservazioni del pubblico» del portale del Ministero, compresi quelli arrivati oltre i termini. Un documento può contenere le firme di più persone.</p>';
+
+    var r = q.rete_elettrica, s = r.comuni_senza_progetti_in_archivio, cp = r.comuni_con_un_progetto_in_archivio;
+    h += '<h3 id="q-rete">Quanto pesa quello che non si vede?</h3>';
+    h += '<p class="dc-risposta">In Lombardia le richieste di connessione alla rete di Terna per data center sono in <b>' + r.comuni_con_richieste + ' comuni</b>, per <b>' + num(r.mw_richiesti) + ' MW</b>. ' +
+      'Solo ' + cp.comuni + ' di questi comuni, per ' + num(cp.mw) + ' MW, hanno un progetto nell\'archivio. Gli altri <b>' + s.comuni + ' comuni</b>, per <b>' + num(s.mw) + ' MW</b>, non hanno nessun progetto passato dalla valutazione ambientale nazionale.</p>';
+    h += '<p>I comuni con più potenza richiesta e nessun progetto nell\'archivio:</p>';
+    h += barre(s.principali.map(function (v) { return [nome(v.comune) + (v.sigla ? ' (' + v.sigla + ')' : ''), v.mw, num(v.mw) + ' MW']; }));
+    h += '<p>Stato delle pratiche in Lombardia:</p>' + barre(r.per_stato_pratica.map(function (x) { return [x.stato, x.mw, num(x.mw) + ' MW']; }));
+    h += '<p class="dc-nota">Richieste rilevate il ' + dataIt(r.rilevate_il) + ' (dataset Econnextion di Terna). ' + esc(r.nota) + ' Le richieste senza progetto possono essere data center non ancora presentati, autorizzati solo da Regione o Comune, o richieste che non diventeranno mai un impianto.</p>';
+    document.getElementById('dc-quadro').innerHTML = h;
+  }
+
+  function sfondoMappa() {
+    dati.terna.forEach(function (v) { L.circle([v.lat, v.lon], { radius: Math.sqrt(v.mw) * 40, color: '#2d5d8a', weight: 1, fillOpacity: .08, opacity: .4 }).bindPopup('<b>' + esc(v.comune) + '</b><br>' + num(v.mw) + ' MW richiesti a Terna').addTo(sfondo); });
+    dati.progetti.forEach(function (p) { L.circleMarker([p.lat, p.lon], { radius: 6, color: '#b8401f', weight: 1, fillOpacity: .75 }).bindPopup('<b>' + esc(comuneDi(p)) + '</b><br>' + esc(p.proponente) + '<br>' + esc(p.risposte.a_che_punto.stato)).addTo(sfondo); });
+  }
+
+  // Schede: #lombardia e #info aprono la seconda e la terza; tornando alla prima Leaflet ricalcola le dimensioni.
+  function apriScheda(id) { var b = document.getElementById(id); if (b) bootstrap.Tab.getOrCreateInstance(b).show(); }
+  var HASH = { 'tab-lombardia': '#lombardia', 'tab-info': '#info' };
+  Object.keys(HASH).forEach(function (id) { document.getElementById(id).addEventListener('shown.bs.tab', function () { history.replaceState(null, '', HASH[id]); }); });
+  document.getElementById('tab-vicino').addEventListener('shown.bs.tab', function () { history.replaceState(null, '', location.pathname); mappa.invalidateSize(); });
+  document.querySelectorAll('.dc-indice a').forEach(function (x) { x.addEventListener('click', function (e) { e.preventDefault(); var t = document.querySelector(x.getAttribute('href')); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: 'smooth' }); }); });
+  if (location.hash === '#lombardia' || location.hash === '#pane-lombardia') apriScheda('tab-lombardia');
+  if (location.hash === '#info' || location.hash === '#pane-info') apriScheda('tab-info');
+  mappa = L.map('dc-mappa', { scrollWheelZoom: false }).setView([45.55, 9.4], 9);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mappa);
+  sfondo.addTo(mappa); strati.addTo(mappa);
+  fetch('dati.json').then(function (r) { return r.json(); }).then(function (d) {
+    dati = d; sfondoMappa(); quadro();
+    document.getElementById('dc-agg').textContent = 'Archivio NINA aggiornato al ' + d.archivio_aggiornato_il + '; dati copiati il ' + dataIt(d.esportato_il) + '; richieste Terna rilevate il ' + dataIt(d.terna_rilevate_il) + '.';
+    document.getElementById('dc-gloss').innerHTML = Object.keys(d.glossario).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(d.glossario[k]) + '</dd>'; }).join('');
+    document.getElementById('dc-regole').textContent = d.regola_fase + ' ' + d.termini_osservazioni;
+    document.getElementById('dc-form').addEventListener('submit', cerca);
+  }).catch(function () { document.getElementById('dc-quadro').innerHTML = '<div class="dc-errore">Dati non disponibili.</div>'; });
+})();
+</script>
+
+</body>
+
+</html>

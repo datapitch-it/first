@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "data-center-vicino-a-casa",
+    "titolo": "Data center vicino a casa",
+    "descrizione": "Per un indirizzo in Lombardia: i data center in progetto vicini, a che punto sono, chi ha sollevato problemi, cosa comportano, quali documenti leggere e quali domande fare. Con server MCP.",
+    "tipo": [
+      "pagina web",
+      "MCP locale"
+    ],
+    "repo": "https://github.com/datapitch-it/mcp-datacenter-lombardia",
+    "repo_privato": true,
+    "data_pubblicazione": "2026-12-05"
+  }
+]
